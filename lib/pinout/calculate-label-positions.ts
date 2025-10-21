@@ -205,6 +205,18 @@ function calculateVerticalEdgeLabels(
 
   const is_all_main_group = main_group_indices.length === num_labels
 
+  const y_positions = new Array(num_labels)
+  if (is_all_main_group) {
+    for (let i = 0; i < num_labels; i++) {
+      y_positions[i] = edge_ports[i]!.y
+    }
+  } else {
+    for (let i = 0; i < num_labels; i++) {
+      y_positions[i] = current_y
+      current_y += label_rect_height + label_margin
+    }
+  }
+
   edge_ports.forEach(({ pcb_port, aliases }, i) => {
     let stagger_rank: number
     if (main_group_indices.length > 0) {
@@ -234,11 +246,7 @@ function calculateVerticalEdgeLabels(
 
     const is_main_group_pin = main_group_indices.includes(i)
 
-    const y_pos = is_all_main_group
-      ? edge_ports[i]!.y
-      : main_group_indices.length > 0 && is_main_group_pin
-        ? edge_ports[i]!.y
-        : current_y
+    const y_pos = y_positions[i]
 
     const elbow_end = {
       x: board_edge_x + sign * stagger_offset,
